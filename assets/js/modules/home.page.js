@@ -33,7 +33,7 @@ export async function renderHome(root) {
   const hero = h('section', { class: 'hero' });
   const heroInner = h('div', { class: 'container hero__inner' });
   const heroCopy = h('div', { class: 'hero__copy js-hero-copy' }, [
-    h('h1', {}, ['Les Meilleurs Produits Tech à ', h('span', { class: 'hero__highlight' }, ['Prix Imbattables'])]),
+    h('h1', {}, ['LA TECH EN  UN CLIC']),
     h('p', {}, [
       'Découvrez notre sélection de smartphones, ordinateurs, tablettes et accessoires high-tech',
     ]),

@@ -58,8 +58,7 @@ export function mountFooter(root) {
   const about = h('div', { class: 'footer-col' });
   about.appendChild(
     h('div', { class: 'brand brand--footer' }, [
-      h('span', { class: 'brand__mark' }, ['O']),
-      h('span', { class: 'brand__name' }, ["O'lo Store"]),
+      h('img', { src:'/assets/img/logo-ajusted.png', class: 'brand__mark', alt:'logo' }),
     ])
   );
   about.appendChild(

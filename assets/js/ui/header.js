@@ -37,7 +37,7 @@ export function mountHeader(root) {
 
   // Logo
   const logo = h('a', { href: '#/', class: 'brand' }, [
-    h('img', { src:'/assets/img/logo-ajusted.png', class: 'brand__mark', alt:'logo' }),
+    h('img', { src:'./assets/img/logo-ajusted.png', class: 'brand__mark', alt:'logo' }),
   ]);
   inner.appendChild(logo);
 

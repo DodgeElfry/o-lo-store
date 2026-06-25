@@ -58,7 +58,7 @@ export function mountFooter(root) {
   const about = h('div', { class: 'footer-col' });
   about.appendChild(
     h('div', { class: 'brand brand--footer' }, [
-      h('img', { src:'/assets/img/logo-ajusted.png', class: 'brand__mark', alt:'logo' }),
+      h('img', { src:'./assets/img/logo-ajusted.png', class: 'brand__mark', alt:'logo' }),
     ])
   );
   about.appendChild(

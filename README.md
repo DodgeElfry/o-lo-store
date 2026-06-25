@@ -1,7 +1,6 @@
 # O'lo Store — Boutique en ligne (MVP Vanilla JS)
 
-Boutique e-commerce de produits électroniques et technologiques, convertie depuis
-un prototype Figma/React vers une **Single Page Application en JavaScript natif**
+Boutique e-commerce de produits électroniques et technologiques, en version **Single Page Application en JavaScript natif**
 (sans framework), conformément au cahier des charges du hackathon et au dossier
 de conception O'lo Store.
 
@@ -76,26 +75,21 @@ olo-store/
 │       └── main.js                # Point d'entrée : déclare les routes et monte l'app
 ```
 
-Cette structure correspond à l'architecture modulaire décrite dans le dossier de
-conception (`core/ modules/ services/ ui/ vendors/`).
-
 ## Choix techniques
 
 - **Aucun framework, aucun build** : JavaScript natif avec modules ES (`<script type="module">`),
   chargé directement par le navigateur. Pas de Webpack/Vite/transpilation nécessaire.
 - **Routing** : SPA en hash-routing (`#/catalog`, `#/product/3`, etc.), pour fonctionner
   sur n'importe quel hébergement statique sans configuration serveur particulière.
-- **État global** : un store réactif maison (`core/store.js`, pattern pub/sub) remplace
-  le `ShopContext` React — toute l'UI qui s'y abonne se met à jour automatiquement.
+- **État global** : un store réactif maison (`core/store.js`, pattern pub/sub) — toute l'UI qui s'y abonne se met à jour automatiquement.
 - **Persistance** : panier, wishlist et comparateur sont sauvegardés dans `localStorage`
   et restaurés au rechargement de la page.
-- **Dépendances externes (CDN, versions à jour)** :
-  - [Lucide Icons](https://lucide.dev/) (UMD) — remplace `lucide-react`
+- **Dépendances externes (CDN)** :
+  - [Lucide Icons](https://lucide.dev/) (UMD)
   - [GSAP 3.12](https://gsap.com/) — anime l'entrée du hero et des catégories
   - [Cleave.js](https://nosir.github.io/cleave.js/) — formatage des champs carte bancaire
   - Aucune dépendance n'est dépréciée ; toutes sont chargées en version stable récente.
 - **Notifications** : un petit service de toasts maison (`services/toast.service.js`)
-  remplace la librairie React "sonner".
 
 ## Fonctionnalités couvertes
 

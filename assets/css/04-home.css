@@ -1,0 +1,211 @@
+/* ==========================================================================
+   Page d'accueil : hero, features, catégories, bannière promo
+   ========================================================================== */
+
+.hero {
+  position: relative;
+  background: radial-gradient(circle at 15% 20%, #ff7a3d 0%, transparent 45%),
+    linear-gradient(135deg, var(--ink) 0%, #2b1810 55%, var(--orange-600) 130%);
+  color: var(--white);
+  overflow: hidden;
+}
+
+.hero__inner {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  align-items: center;
+  gap: 40px;
+  padding: 80px 20px;
+  position: relative;
+  z-index: 1;
+}
+
+.hero__copy h1 {
+  font-size: clamp(2.2rem, 4vw, 3.4rem);
+  font-weight: 800;
+  margin-bottom: 20px;
+  letter-spacing: -0.01em;
+}
+
+.hero__highlight {
+  color: var(--orange-100);
+  position: relative;
+}
+
+.hero__copy p {
+  font-size: 1.1rem;
+  color: rgba(255, 255, 255, 0.85);
+  max-width: 480px;
+  margin-bottom: 32px;
+}
+
+.hero__ctas {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.hero__media img {
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+
+/* ---------------------------- Features ---------------------------- */
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  padding: 44px 20px;
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+}
+
+.feature-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.feature-item__icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--orange-50);
+  color: var(--accent-hover);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.feature-item__icon i {
+  width: 22px;
+  height: 22px;
+}
+
+.feature-item h3 {
+  font-size: 0.95rem;
+  margin-bottom: 2px;
+}
+
+.feature-item p {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+/* ---------------------------- Catégories ---------------------------- */
+
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 16px;
+}
+
+.category-card {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  padding: 26px 16px;
+  text-align: center;
+  border: 1px solid var(--border);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.category-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--orange-100);
+}
+
+.category-card__icon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: var(--orange-50);
+  color: var(--accent-hover);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.category-card__icon i {
+  width: 26px;
+  height: 26px;
+}
+
+.category-card h3 {
+  font-size: 0.9rem;
+}
+
+/* ---------------------------- Bannière promo ---------------------------- */
+
+.promo-banner {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  align-items: center;
+  gap: 32px;
+  background: linear-gradient(120deg, var(--red-600), #ff5a7a);
+  border-radius: var(--radius-lg);
+  padding: 48px;
+  color: var(--white);
+}
+
+.promo-banner__tag {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.18);
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  font-size: 0.8rem;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+
+.promo-banner__text h2 {
+  color: var(--white);
+  font-size: 2rem;
+  margin-bottom: 14px;
+}
+
+.promo-banner__text p {
+  color: rgba(255, 255, 255, 0.88);
+  margin-bottom: 22px;
+  font-size: 1.05rem;
+}
+
+.promo-banner__media img {
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+}
+
+@media (max-width: 900px) {
+  .hero__inner {
+    grid-template-columns: 1fr;
+    padding: 56px 20px;
+  }
+  .hero__media {
+    display: none;
+  }
+  .features {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .category-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .promo-banner {
+    grid-template-columns: 1fr;
+    padding: 32px;
+  }
+  .promo-banner__media {
+    display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .category-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .features {
+    grid-template-columns: 1fr;
+  }
+}

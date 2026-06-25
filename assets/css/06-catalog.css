@@ -1,0 +1,231 @@
+/* ==========================================================================
+   Page Catalogue : filtres, toolbar, pagination
+   ========================================================================== */
+
+.catalog-header h1 {
+  font-size: 1.9rem;
+  margin-bottom: 6px;
+}
+
+.catalog-header__count {
+  color: var(--text-muted);
+  margin-bottom: 28px;
+}
+
+.catalog-layout {
+  display: flex;
+  gap: 32px;
+  align-items: flex-start;
+}
+
+.catalog-sidebar {
+  width: 270px;
+  flex-shrink: 0;
+}
+
+.filter-card {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  position: sticky;
+  top: 96px;
+  box-shadow: var(--shadow-sm);
+}
+
+.filter-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.filter-card__top h2 {
+  font-size: 1.05rem;
+}
+
+.filter-card__close {
+  display: none;
+  border: none;
+  background: none;
+  color: var(--slate-500);
+}
+
+.filter-card__reset {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  color: var(--accent-hover);
+  font-weight: 600;
+  font-size: 0.85rem;
+  margin-bottom: 18px;
+}
+
+.filter-group {
+  margin-bottom: 22px;
+}
+
+.filter-group h3 {
+  font-size: 0.9rem;
+  margin-bottom: 12px;
+}
+
+.filter-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.filter-radio {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.88rem;
+  color: var(--slate-700);
+  cursor: pointer;
+}
+
+.filter-radio input {
+  accent-color: var(--accent);
+  width: 16px;
+  height: 16px;
+}
+
+.filter-price {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.filter-price__field {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.filter-price__field label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.filter-price__field input {
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  font-size: 0.85rem;
+}
+
+.catalog-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.catalog-toolbar {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  box-shadow: var(--shadow-sm);
+}
+
+.catalog-toolbar__filters-btn {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: none;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.catalog-toolbar__sort {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  margin-left: auto;
+}
+
+.catalog-toolbar__sort select {
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+}
+
+/* Pagination */
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 36px;
+  flex-wrap: wrap;
+}
+
+.pagination button {
+  border: 1px solid var(--slate-200);
+  background: var(--white);
+  border-radius: var(--radius-sm);
+  padding: 9px 15px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.pagination button:hover:not(:disabled) {
+  background: var(--orange-50);
+  border-color: var(--orange-100);
+}
+
+.pagination button.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--white);
+}
+
+.pagination button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.pagination__ellipsis {
+  display: flex;
+  align-items: center;
+  color: var(--slate-500);
+  padding: 0 4px;
+}
+
+@media (max-width: 1024px) {
+  .catalog-sidebar {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: rgba(20, 19, 26, 0.5);
+    width: auto;
+    display: none;
+    padding: 20px;
+    overflow-y: auto;
+  }
+  .catalog-sidebar.is-open {
+    display: block;
+  }
+  .filter-card {
+    max-width: 360px;
+    margin: 0 auto;
+    position: static;
+  }
+  .filter-card__close {
+    display: inline-flex;
+  }
+  .catalog-toolbar__filters-btn {
+    display: inline-flex;
+  }
+}

@@ -1,0 +1,164 @@
+/* ==========================================================================
+   Lead popup, Contact, 404
+   ========================================================================== */
+
+/* ---------------------------- Lead popup ---------------------------- */
+
+.lead-popup-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 19, 26, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 500;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  padding: 20px;
+}
+
+.lead-popup-overlay.is-open {
+  opacity: 1;
+}
+
+.lead-popup {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  padding: 36px;
+  max-width: 420px;
+  width: 100%;
+  position: relative;
+  text-align: center;
+  box-shadow: var(--shadow-lg);
+  transform: translateY(12px);
+  transition: transform 0.2s ease;
+}
+
+.lead-popup-overlay.is-open .lead-popup {
+  transform: translateY(0);
+}
+
+.lead-popup__close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  background: none;
+  border: none;
+  color: var(--slate-500);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lead-popup__close:hover {
+  background: var(--slate-100);
+}
+
+.lead-popup__badge {
+  display: inline-block;
+  background: var(--orange-50);
+  color: var(--accent-hover);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  margin-bottom: 16px;
+}
+
+.lead-popup h3 {
+  font-size: 1.4rem;
+  margin-bottom: 10px;
+}
+
+.lead-popup p {
+  color: var(--text-muted);
+  margin-bottom: 22px;
+  font-size: 0.92rem;
+}
+
+.lead-popup__form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.lead-popup__input {
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  width: 100%;
+}
+
+.lead-popup__input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(255, 90, 31, 0.14);
+}
+
+.lead-popup__skip {
+  display: block;
+  width: 100%;
+  background: none;
+  border: none;
+  color: var(--slate-500);
+  font-size: 0.85rem;
+  margin-top: 14px;
+  text-decoration: underline;
+}
+
+/* ---------------------------- Contact ---------------------------- */
+
+.contact-layout {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 28px;
+  align-items: start;
+}
+
+.contact-info-card h2,
+.contact-form-card h2 {
+  font-size: 1.15rem;
+  margin-bottom: 18px;
+}
+
+@media (max-width: 900px) {
+  .contact-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------------------------- 404 ---------------------------- */
+
+.not-found {
+  text-align: center;
+  padding: 40px 0;
+}
+
+.not-found__code {
+  font-size: 6rem;
+  font-weight: 800;
+  color: var(--accent);
+  margin-bottom: 8px;
+  line-height: 1;
+}
+
+.not-found h2 {
+  font-size: 1.6rem;
+  margin-bottom: 14px;
+}
+
+.not-found p {
+  color: var(--text-muted);
+  max-width: 420px;
+  margin: 0 auto 28px;
+}
+
+.not-found__actions {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  flex-wrap: wrap;
+}

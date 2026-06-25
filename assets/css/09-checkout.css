@@ -1,0 +1,258 @@
+/* ==========================================================================
+   Checkout (commande en 3 étapes)
+   ========================================================================== */
+
+.stepper {
+  margin-bottom: 36px;
+}
+
+.stepper__track {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stepper__dot {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--slate-200);
+  color: var(--slate-500);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.stepper__dot.is-active {
+  background: var(--accent);
+  color: var(--white);
+}
+
+.stepper__line {
+  width: 90px;
+  height: 3px;
+  background: var(--slate-200);
+  margin: 0 8px;
+}
+
+.stepper__line.is-active {
+  background: var(--accent);
+}
+
+.stepper__labels {
+  display: flex;
+  justify-content: center;
+  gap: 96px;
+  margin-top: 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--slate-500);
+}
+
+.stepper__labels span.is-active {
+  color: var(--accent-hover);
+}
+
+.checkout-layout {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 32px;
+  align-items: start;
+}
+
+.checkout-form-card h2 {
+  font-size: 1.2rem;
+  margin-bottom: 22px;
+}
+
+.payment-method-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 26px;
+}
+
+.payment-method-btn {
+  border: 2px solid var(--slate-200);
+  border-radius: var(--radius-md);
+  padding: 18px;
+  background: var(--white);
+  text-align: center;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.payment-method-btn i {
+  width: 28px;
+  height: 28px;
+  margin: 0 auto 8px;
+  color: var(--slate-700);
+}
+
+.payment-method-btn p {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.payment-method-btn:hover {
+  border-color: var(--slate-300);
+}
+
+.payment-method-btn.is-active--card {
+  border-color: var(--accent);
+  background: var(--orange-50);
+}
+
+.payment-method-btn.is-active--card i {
+  color: var(--accent-hover);
+}
+
+.payment-method-btn.is-active--airtel {
+  border-color: #ff8a00;
+  background: #fff4e5;
+}
+
+.payment-method-btn.is-active--airtel i {
+  color: #ff8a00;
+}
+
+.payment-method-btn.is-active--moov {
+  border-color: #1d4ed8;
+  background: #eaf1fe;
+}
+
+.payment-method-btn.is-active--moov i {
+  color: #1d4ed8;
+}
+
+.checkout-summary__items {
+  max-height: 280px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 18px;
+  padding-right: 4px;
+}
+
+.checkout-summary__item {
+  display: flex;
+  gap: 12px;
+}
+
+.checkout-summary__item img {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  background: var(--paper-alt);
+  flex-shrink: 0;
+}
+
+.checkout-summary__item-name {
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.checkout-summary__item-qty {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.checkout-summary__item-price {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--accent-hover);
+}
+
+.secure-note {
+  background: var(--orange-50);
+  border: 1px solid var(--orange-100);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  font-size: 0.85rem;
+  margin-top: 16px;
+}
+
+/* Confirmation */
+
+.confirmation-card {
+  text-align: center;
+  max-width: 540px;
+  padding: 48px 36px;
+}
+
+.confirmation-card__icon {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: var(--mint-100);
+  color: var(--mint-600);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 22px;
+}
+
+.confirmation-card__icon i {
+  width: 46px;
+  height: 46px;
+}
+
+.confirmation-card h1 {
+  font-size: 1.7rem;
+  margin-bottom: 14px;
+}
+
+.confirmation-card p {
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.order-number-box {
+  background: var(--orange-50);
+  border: 1px solid var(--orange-100);
+  border-radius: var(--radius-md);
+  padding: 18px;
+  margin: 22px 0;
+}
+
+.order-number-box p:first-child {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.order-number-box__value {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--accent-hover);
+}
+
+@media (max-width: 900px) {
+  .checkout-layout {
+    grid-template-columns: 1fr;
+  }
+  .checkout-summary {
+    position: static;
+  }
+  .stepper__labels {
+    gap: 36px;
+    font-size: 0.78rem;
+  }
+  .stepper__line {
+    width: 50px;
+  }
+}
+
+@media (max-width: 560px) {
+  .payment-method-grid {
+    grid-template-columns: 1fr;
+  }
+  .form-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}

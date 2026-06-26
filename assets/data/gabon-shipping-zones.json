@@ -1,0 +1,99 @@
+{
+  "_meta": {
+    "description": "Base de données locale des villes et communes du Gabon utilisée pour calculer les frais de livraison. La boutique O'lo Store est basée à Libreville (Ancienne SOBRAGA). Les tarifs sont calculés à partir d'un tarif de base multiplié par un coefficient par zone.",
+    "baseShippingFee": 3000,
+    "freeShippingThreshold": 700000,
+    "currency": "FCFA"
+  },
+  "zones": [
+    {
+      "id": "libreville",
+      "label": "Libreville (livraison locale)",
+      "coefficient": 1,
+      "estimatedDays": "Le jour même ou le lendemain",
+      "cities": [
+        "Libreville - Glass",
+        "Libreville - Akébé",
+        "Libreville - Nombakélé",
+        "Libreville - Lalala",
+        "Libreville - Nzeng-Ayong",
+        "Libreville - Akanda",
+        "Libreville - Charbonnages",
+        "Libreville - PK5 - PK12",
+        "Libreville - Batterie IV",
+        "Libreville - Sotega",
+        "Libreville - Centre-ville"
+      ]
+    },
+    {
+      "id": "peripherie",
+      "label": "Périphérie de Libreville",
+      "coefficient": 1.4,
+      "estimatedDays": "1 à 2 jours",
+      "cities": ["Owendo", "Akanda (commune)", "Ntoum", "Cap Estérias", "Ndjolé"]
+    },
+    {
+      "id": "estuaire_proche",
+      "label": "Province de l'Estuaire (hors Libreville)",
+      "coefficient": 1.8,
+      "estimatedDays": "2 à 3 jours",
+      "cities": ["Kango", "Cocobeach", "Nzogho"]
+    },
+    {
+      "id": "ogooue_maritime",
+      "label": "Ogooué-Maritime",
+      "coefficient": 2.2,
+      "estimatedDays": "3 à 5 jours",
+      "cities": ["Port-Gentil", "Omboué", "Gamba"]
+    },
+    {
+      "id": "haut_ogooue",
+      "label": "Haut-Ogooué",
+      "coefficient": 2.6,
+      "estimatedDays": "4 à 6 jours",
+      "cities": ["Franceville", "Moanda", "Mounana", "Akiéni", "Bongoville"]
+    },
+    {
+      "id": "moyen_ogooue",
+      "label": "Moyen-Ogooué",
+      "coefficient": 1.9,
+      "estimatedDays": "2 à 4 jours",
+      "cities": ["Lambaréné", "Ndjolé (Moyen-Ogooué)"]
+    },
+    {
+      "id": "woleu_ntem",
+      "label": "Woleu-Ntem",
+      "coefficient": 2.4,
+      "estimatedDays": "4 à 6 jours",
+      "cities": ["Oyem", "Bitam", "Mitzic", "Mineboutsi"]
+    },
+    {
+      "id": "ngounie",
+      "label": "Ngounié",
+      "coefficient": 2.3,
+      "estimatedDays": "3 à 5 jours",
+      "cities": ["Mouila", "Fougamou", "Mbigou"]
+    },
+    {
+      "id": "nyanga",
+      "label": "Nyanga",
+      "coefficient": 2.5,
+      "estimatedDays": "4 à 6 jours",
+      "cities": ["Tchibanga", "Mayumba"]
+    },
+    {
+      "id": "ogooue_ivindo",
+      "label": "Ogooué-Ivindo",
+      "coefficient": 2.7,
+      "estimatedDays": "5 à 7 jours",
+      "cities": ["Makokou", "Booué", "Mékambo"]
+    },
+    {
+      "id": "ogooue_lolo",
+      "label": "Ogooué-Lolo",
+      "coefficient": 2.6,
+      "estimatedDays": "4 à 6 jours",
+      "cities": ["Koulamoutou", "Lastoursville", "Pana"]
+    }
+  ]
+}

@@ -14,6 +14,9 @@
   overflow: hidden;
   border: 1px solid var(--border);
   transition: transform 0.18s ease, box-shadow 0.18s ease;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
 }
 
 .product-card:hover {
@@ -43,7 +46,7 @@
   transform: scale(1.06);
 }
 
-.product-card__out-of-stock {
+.product-card__overlay {
   position: absolute;
   inset: 0;
   background: rgba(20, 19, 26, 0.55);
@@ -52,13 +55,46 @@
   justify-content: center;
 }
 
-.product-card__out-of-stock span {
+.product-card__overlay span {
   background: var(--white);
   color: var(--ink);
   padding: 8px 16px;
   border-radius: var(--radius-sm);
   font-weight: 700;
   font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.product-card__overlay--preorder {
+  background: rgba(20, 19, 26, 0.4);
+}
+
+.product-card__overlay--preorder span {
+  background: var(--accent);
+  color: var(--white);
+}
+
+.product-card__overlay--preorder span i {
+  width: 14px;
+  height: 14px;
+}
+
+.product-card__stock {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+.product-card__stock--low {
+  color: var(--red-600);
+  font-weight: 600;
+}
+
+.product-card__stock--preorder {
+  color: var(--accent-hover);
+  font-weight: 600;
 }
 
 .product-card__quick-actions {
@@ -80,6 +116,9 @@
 
 .product-card__content {
   padding: 16px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
 }
 
 .product-card__rating {
@@ -134,6 +173,7 @@
 .product-card .btn {
   padding: 10px 16px;
   font-size: 0.88rem;
+  margin-top: auto;
 }
 
 @media (max-width: 1024px) {
@@ -156,4 +196,41 @@
   .product-card__content {
     padding: 12px;
   }
+}
+
+/* Sur tactile, pas de :hover fiable : les actions rapides restent visibles en permanence */
+@media (hover: none) {
+  .product-card__quick-actions {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.product-card__remove-btn {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--white);
+  border: 1px solid var(--red-100);
+  color: var(--red-600);
+  border-radius: var(--radius-full);
+  padding: 6px 12px 6px 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+  z-index: 1;
+}
+
+.product-card__remove-btn i {
+  width: 14px;
+  height: 14px;
+}
+
+.product-card__remove-btn:hover {
+  background: var(--red-600);
+  color: var(--white);
+  border-color: var(--red-600);
 }

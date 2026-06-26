@@ -77,6 +77,18 @@
   gap: 12px;
 }
 
+.preorder-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--orange-50);
+  color: var(--accent-hover);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+}
+
 .cart-item__price {
   text-align: right;
 }
@@ -170,30 +182,14 @@
 .payment-methods__row {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 10px;
   margin-top: 10px;
 }
 
-.payment-pill {
-  font-size: 0.75rem;
-  font-weight: 600;
-  padding: 7px 11px;
+.payment-logo {
+  height: 38px;
+  width: auto;
   border-radius: var(--radius-sm);
-}
-
-.payment-pill--card {
-  background: var(--slate-100);
-  color: var(--ink-soft);
-}
-
-.payment-pill--airtel {
-  background: var(--orange-100);
-  color: var(--orange-600);
-}
-
-.payment-pill--moov {
-  background: #dbeafe;
-  color: #1d4ed8;
 }
 
 /* ---------------------------- Comparateur ---------------------------- */

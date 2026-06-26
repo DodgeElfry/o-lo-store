@@ -58,7 +58,9 @@ export function mountFooter(root) {
   const about = h('div', { class: 'footer-col' });
   about.appendChild(
     h('div', { class: 'brand brand--footer' }, [
-      h('img', { src:'./assets/img/logo-ajusted.png', class: 'brand__mark', alt:'logo' }),
+      h('span', { class: 'brand__logo-wrap' }, [
+        h('img', { src: 'assets/img/LOGO SECONDAIRE.png', alt: "O'lo Store", class: 'brand__logo' }),
+      ]),
     ])
   );
   about.appendChild(
@@ -86,6 +88,7 @@ export function mountFooter(root) {
     ['#/wishlist', 'Ma Wishlist'],
     ['#/compare', 'Comparateur'],
     ['#/catalog?badge=Promo', 'Promotions'],
+    ['#/catalog?preorder=1', 'Précommandes'],
   ].forEach(([href, label]) => {
     quickList.appendChild(h('li', {}, [h('a', { href }, [label])]));
   });
@@ -111,11 +114,11 @@ export function mountFooter(root) {
   contactList.appendChild(
     h('li', {}, [
       h('i', { 'data-lucide': 'map-pin' }),
-      h('span', {}, ["Ancienne SOBRAGA, Libreville, Gabon"]),
+      h('span', {}, ['Ancienne SOBRAGA, Libreville, Gabon']),
     ])
   );
   contactList.appendChild(
-    h('li', {}, [h('i', { 'data-lucide': 'phone' }), h('span', {}, ['+241 00 00 00 00'])])
+    h('li', {}, [h('i', { 'data-lucide': 'phone' }), h('span', {}, ['+241 74 12 34 56'])])
   );
   contactList.appendChild(
     h('li', {}, [h('i', { 'data-lucide': 'mail' }), h('span', {}, ['contact@olostore.ga'])])

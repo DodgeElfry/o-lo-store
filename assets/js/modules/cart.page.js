@@ -8,9 +8,6 @@ import { h, formatPrice } from '../core/dom.js';
 import { shopStore, removeFromCart, updateCartQuantity, getCartTotal } from '../services/shop.service.js';
 import { toast } from '../services/toast.service.js';
 
-const FREE_SHIPPING_THRESHOLD = 100000;
-const SHIPPING_COST = 5000;
-
 let unsubscribe = null;
 
 export function renderCart(root) {
@@ -35,8 +32,8 @@ export function renderCart(root) {
       return;
     }
 
-    const shipping = getCartTotal() >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_COST;
-    const total = getCartTotal() + shipping;
+    const shipping = getCartTotal() >= 500000 ? 0 : null;
+    const total = getCartTotal();
 
     const page = h('div', { class: 'page container' });
     page.appendChild(
@@ -75,11 +72,20 @@ export function renderCart(root) {
       qtyControl.appendChild(
         h(
           'button',
-          { type: 'button', onclick: () => updateCartQuantity(item.id, item.quantity + 1) },
+          {
+            type: 'button',
+            onclick: () => {
+              const result = updateCartQuantity(item.id, item.quantity + 1);
+              if (!result.ok) toast.error(result.reason);
+            },
+          },
           [h('i', { 'data-lucide': 'plus' })]
         )
       );
       bottomRow.appendChild(qtyControl);
+      if (item.isPreorder) {
+        bottomRow.appendChild(h('span', { class: 'preorder-pill' }, ['Précommande']));
+      }
 
       bottomRow.appendChild(
         h('div', { class: 'cart-item__price' }, [
@@ -124,25 +130,25 @@ export function renderCart(root) {
     );
     summary.appendChild(
       h('div', { class: 'summary-row' }, [
-        h('span', {}, ['Livraison']),
+        h('span', {}, ['Livraison (Gabon)']),
         h(
           'span',
           { class: shipping === 0 ? 'summary-row__free' : 'summary-row__value' },
-          [shipping === 0 ? 'Gratuite' : formatPrice(shipping)]
+          [shipping === 0 ? 'A déterminer' : 'Calculée à l\'étape suivante']
         ),
       ])
     );
 
-    if (shipping > 0 && getCartTotal() < FREE_SHIPPING_THRESHOLD) {
+    if (shipping !== 0) {
       summary.appendChild(
         h('p', { class: 'summary-hint' }, [
-          `Ajoutez ${formatPrice(FREE_SHIPPING_THRESHOLD - getCartTotal())} pour bénéficier de la livraison gratuite`,
+          `Ajoutez ${formatPrice(700000 - getCartTotal())} pour bénéficier de la livraison gratuite, ou indiquez votre ville à l'étape suivante pour connaître le montant exact.`,
         ])
       );
     }
 
     summary.appendChild(
-      h('div', { class: 'summary-total' }, [h('span', {}, ['Total']), h('span', {}, [formatPrice(total)])])
+      h('div', { class: 'summary-total' }, [h('span', {}, ['Sous-total']), h('span', {}, [formatPrice(total)])])
     );
 
     summary.appendChild(h('a', { href: '#/checkout', class: 'btn btn--primary btn--block' }, ['Passer la commande']));
@@ -151,9 +157,9 @@ export function renderCart(root) {
     const paymentMethods = h('div', { class: 'payment-methods' });
     paymentMethods.appendChild(h('p', {}, ['Moyens de paiement acceptés']));
     const methodsRow = h('div', { class: 'payment-methods__row' });
-    methodsRow.appendChild(h('span', { class: 'payment-pill payment-pill--card' }, ['💳 Carte Bancaire']));
-    methodsRow.appendChild(h('span', { class: 'payment-pill payment-pill--airtel' }, ['📱 Airtel Money']));
-    methodsRow.appendChild(h('span', { class: 'payment-pill payment-pill--moov' }, ['📱 Moov Money']));
+    methodsRow.appendChild(h('img', { src: 'assets/img/payments/visa-logo-800x450.jpg', alt: 'Carte Bancaire', class: 'payment-logo' }));
+    methodsRow.appendChild(h('img', { src: 'assets/img/payments/airtel-money-logo-fond-blanc.png', alt: 'Airtel Money', class: 'payment-logo' }));
+    methodsRow.appendChild(h('img', { src: 'assets/img/payments/logo-moov-money-fond-blanc.png', alt: 'Moov Money', class: 'payment-logo' }));
     paymentMethods.appendChild(methodsRow);
     summary.appendChild(paymentMethods);
 

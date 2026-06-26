@@ -1,16 +1,19 @@
 /**
  * modules/checkout.page.js
  * Tunnel de commande en 3 étapes : informations, livraison, paiement.
- * Équivalent de Checkout.tsx React. Utilise Cleave.js pour le formatage des champs carte.
+ * Livraison disponible uniquement au Gabon — la ville choisie détermine les frais
+ * de livraison via assets/data/gabon-shipping-zones.json (services/shipping.service.js).
+ * Utilise Cleave.js pour le formatage strict des champs de paiement et de téléphone.
  */
 
 import { h, formatPrice } from '../core/dom.js';
 import { navigate } from '../core/router.js';
 import { shopStore, getCartTotal, clearCart } from '../services/shop.service.js';
+import { getCityOptions, calculateShipping, searchCities } from '../services/shipping.service.js';
+import { createAutocomplete } from '../ui/autocomplete.js';
 import { toast } from '../services/toast.service.js';
 
-const FREE_SHIPPING_THRESHOLD = 100000;
-const SHIPPING_COST = 5000;
+const GABON_PHONE_REGEX = /^0\d{8}$/; // 9 chiffres, commence par 0 (plan de numérotation Gabon depuis 2024)
 
 export function renderCheckout(root) {
   const { cart } = shopStore.getState();
@@ -23,6 +26,8 @@ export function renderCheckout(root) {
   const state = {
     step: 1,
     paymentMethod: 'card',
+    cityOptions: [],
+    shipping: { fee: null, free: false, zone: null },
     formData: {
       firstName: '',
       lastName: '',
@@ -30,8 +35,6 @@ export function renderCheckout(root) {
       phone: '',
       address: '',
       city: '',
-      postalCode: '',
-      country: "Gabon",
       cardNumber: '',
       cardName: '',
       cardExpiry: '',
@@ -47,6 +50,14 @@ export function renderCheckout(root) {
     cleaveInstances.length = 0;
   }
 
+  async function refreshShipping() {
+    if (!state.formData.city) {
+      state.shipping = { fee: null, free: false, zone: null };
+      return;
+    }
+    state.shipping = await calculateShipping(state.formData.city, getCartTotal());
+  }
+
   function renderConfirmation() {
     root.innerHTML = '';
     const orderNumber = Math.random().toString(36).substr(2, 9).toUpperCase();
@@ -58,6 +69,7 @@ export function renderCheckout(root) {
           h('h1', {}, ['Commande Confirmée !']),
           h('p', {}, [`Merci pour votre achat, ${state.formData.firstName} !`]),
           h('p', {}, ['Vous recevrez un email de confirmation à ', h('strong', {}, [state.formData.email])]),
+          h('p', {}, [`Livraison à ${state.formData.city} — ${state.shipping.zone ? state.shipping.zone.estimatedDays : ''}`]),
           h('div', { class: 'order-number-box' }, [
             h('p', {}, ['Numéro de commande']),
             h('p', { class: 'order-number-box__value' }, [`#${orderNumber}`]),
@@ -73,9 +85,6 @@ export function renderCheckout(root) {
   function render() {
     destroyCleaveInstances();
     root.innerHTML = '';
-
-    const shipping = getCartTotal() >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_COST;
-    const total = getCartTotal() + shipping;
 
     const page = h('div', { class: 'page container' });
 
@@ -117,14 +126,14 @@ export function renderCheckout(root) {
     if (state.step === 3) formCard.appendChild(renderStep3());
 
     layout.appendChild(formCard);
-    layout.appendChild(renderSummary(shipping, total));
+    layout.appendChild(renderSummary());
     page.appendChild(layout);
 
     root.appendChild(page);
     if (window.lucide) window.lucide.createIcons({ nodes: [page] });
   }
 
-  function field(label, name, type = 'text', required = true, placeholder = '') {
+  function field(label, name, type = 'text', required = true, placeholder = '', extraAttrs = {}) {
     const wrap = h('div', { class: 'form-field' });
     wrap.appendChild(h('label', {}, [required ? `${label} *` : label]));
     const input = h('input', {
@@ -133,6 +142,7 @@ export function renderCheckout(root) {
       value: state.formData[name] || '',
       placeholder,
       required: required ? 'required' : null,
+      ...extraAttrs,
     });
     input.addEventListener('input', (e) => {
       state.formData[name] = e.target.value;
@@ -145,11 +155,28 @@ export function renderCheckout(root) {
     const container = h('div', {});
     container.appendChild(h('h2', {}, ['Informations personnelles']));
     const grid = h('div', { class: 'form-grid-2' });
-    grid.appendChild(field('Prénom', 'firstName').wrap);
-    grid.appendChild(field('Nom', 'lastName').wrap);
-    grid.appendChild(field('Email', 'email', 'email').wrap);
-    grid.appendChild(field('Téléphone', 'phone', 'tel', true, '+225 XX XX XX XX XX').wrap);
+
+    // Prénom / Nom : lettres, espaces et tirets uniquement (pas de chiffres)
+    const firstNameField = field('Prénom', 'firstName', 'text', true, 'Ex : Aïcha', {
+      pattern: "[A-Za-zÀ-ÖØ-öø-ÿ' -]+",
+      maxlength: '40',
+      title: 'Lettres uniquement',
+    });
+    const lastNameField = field('Nom', 'lastName', 'text', true, 'Ex : Ndong', {
+      pattern: "[A-Za-zÀ-ÖØ-öø-ÿ' -]+",
+      maxlength: '40',
+      title: 'Lettres uniquement',
+    });
+    grid.appendChild(firstNameField.wrap);
+    grid.appendChild(lastNameField.wrap);
+    grid.appendChild(field('Email', 'email', 'email', true, 'vous@exemple.com', { maxlength: '80' }).wrap);
+
+    const phoneField = field('Téléphone', 'phone', 'tel', true, '0X XX XX XX', { maxlength: '12', inputmode: 'numeric' });
+    grid.appendChild(phoneField.wrap);
     container.appendChild(grid);
+    container.appendChild(
+      h('p', { class: 'form-hint' }, ['Format gabonais à 9 chiffres, ex : 074 12 34 56 (Airtel) ou 062 12 34 56 (Moov).'])
+    );
 
     container.appendChild(
       h(
@@ -163,6 +190,22 @@ export function renderCheckout(root) {
               toast.error('Veuillez remplir tous les champs obligatoires');
               return;
             }
+            const namePattern = /^[A-Za-zÀ-ÖØ-öø-ÿ' -]+$/;
+            if (!namePattern.test(firstName) || !namePattern.test(lastName)) {
+              toast.error('Le prénom et le nom ne doivent contenir que des lettres');
+              return;
+            }
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailPattern.test(email)) {
+              toast.error('Adresse email invalide');
+              return;
+            }
+            const phoneDigits = phone.replace(/\D/g, '');
+            if (!GABON_PHONE_REGEX.test(phoneDigits)) {
+              toast.error('Numéro de téléphone gabonais invalide (9 chiffres, ex : 074123456)');
+              return;
+            }
+            state.formData.phone = phoneDigits;
             state.step = 2;
             render();
           },
@@ -171,36 +214,78 @@ export function renderCheckout(root) {
       )
     );
 
+    if (window.Cleave) {
+      cleaveInstances.push(
+        new window.Cleave(phoneField.input, {
+          blocks: [2, 2, 2, 3],
+          delimiter: ' ',
+          numericOnly: true,
+        })
+      );
+    }
+
     return container;
   }
 
   function renderStep2() {
     const container = h('div', {});
     container.appendChild(h('h2', {}, ['Adresse de livraison']));
+    container.appendChild(
+      h('p', { class: 'form-hint' }, ['O\'lo Store livre actuellement uniquement au Gabon, depuis notre boutique de Libreville (Ancienne SOBRAGA).'])
+    );
+
     const stack = h('div', { class: 'form-stack' });
-    stack.appendChild(field('Adresse', 'address').wrap);
+    stack.appendChild(field('Adresse / quartier précis', 'address', 'text', true, 'Ex : Lotissement les Hauts de Gué-Gué, lot 12', { maxlength: '120' }).wrap);
 
-    const grid = h('div', { class: 'form-grid-2' });
-    grid.appendChild(field('Ville', 'city').wrap);
-    grid.appendChild(field('Code postal', 'postalCode', 'text', false).wrap);
-    stack.appendChild(grid);
+    const cityWrap = h('div', { class: 'form-field' });
+    cityWrap.appendChild(h('label', {}, ['Ville / commune *']));
 
-    const countryWrap = h('div', { class: 'form-field' });
-    countryWrap.appendChild(h('label', {}, ['Pays']));
-    const countrySelect = h('select', {}, [
-      h('option', {}, ["Côte d'Ivoire"]),
-      h('option', {}, ['Sénégal']),
-      h('option', {}, ['Mali']),
-      h('option', {}, ['Burkina Faso']),
-    ]);
-    countrySelect.value = state.formData.country;
-    countrySelect.addEventListener('change', (e) => {
-      state.formData.country = e.target.value;
+    const shippingPreview = h('p', { class: 'form-hint shipping-preview hidden' });
+
+    async function updateShippingPreview() {
+      await refreshShipping();
+      if (!state.formData.city) {
+        shippingPreview.classList.add('hidden');
+        return;
+      }
+      shippingPreview.classList.remove('hidden');
+      if (state.shipping.free) {
+        shippingPreview.innerHTML = '';
+        shippingPreview.appendChild(h('span', { class: 'summary-row__free' }, ['Livraison gratuite (commande ≥ 700 000 FCFA)']));
+      } else if (state.shipping.fee != null) {
+        shippingPreview.textContent = `Frais de livraison estimés : ${formatPrice(state.shipping.fee)} — ${state.shipping.zone.estimatedDays}`;
+      }
+    }
+
+    const cityAutocomplete = createAutocomplete({
+      placeholder: 'Tapez le nom de votre ville ou commune…',
+      initialValue: state.formData.city,
+      inputAttrs: { required: 'required' },
+      getSuggestions: (query) =>
+        searchCities(state.cityOptions, query).map((opt) => ({
+          label: `${opt.city} — ${opt.zoneLabel}`,
+          insertValue: opt.city,
+          value: opt,
+        })),
+      onSelect: async (suggestion) => {
+        state.formData.city = suggestion.value.city;
+        await updateShippingPreview();
+      },
+      onInputChange: (rawText) => {
+        // Si le texte ne correspond plus exactement à une ville déjà validée, on invalide la sélection
+        if (rawText.trim() !== state.formData.city) {
+          state.formData.city = '';
+          shippingPreview.classList.add('hidden');
+        }
+      },
     });
-    countryWrap.appendChild(countrySelect);
-    stack.appendChild(countryWrap);
 
+    cityWrap.appendChild(cityAutocomplete.wrap);
+    cityWrap.appendChild(shippingPreview);
+    stack.appendChild(cityWrap);
+    if (state.formData.city) updateShippingPreview();
     container.appendChild(stack);
+    updateShippingPreview();
 
     const actions = h('div', { class: 'form-actions' });
     actions.appendChild(
@@ -212,11 +297,16 @@ export function renderCheckout(root) {
         {
           type: 'button',
           class: 'btn btn--primary',
-          onclick: () => {
-            if (!state.formData.address || !state.formData.city) {
-              toast.error('Veuillez remplir tous les champs obligatoires');
+          onclick: async () => {
+            if (!state.formData.address) {
+              toast.error("Veuillez indiquer votre adresse");
               return;
             }
+            if (!state.formData.city) {
+              toast.error('Veuillez sélectionner une ville dans la liste suggérée');
+              return;
+            }
+            await refreshShipping();
             state.step = 3;
             render();
           },
@@ -235,11 +325,11 @@ export function renderCheckout(root) {
 
     const methodGrid = h('div', { class: 'payment-method-grid' });
     const methods = [
-      ['card', 'credit-card', 'Carte Bancaire'],
-      ['airtel', 'smartphone', 'Airtel Money'],
-      ['moov', 'smartphone', 'Moov Money'],
+      ['card', 'assets/img/payments/visa-logo-800x450.jpg', 'Carte Bancaire'],
+      ['airtel', 'assets/img/payments/airtel-money-logo-fond-blanc.png', 'Airtel Money'],
+      ['moov', 'assets/img/payments/logo-moov-money-fond-blanc.png', 'Moov Money'],
     ];
-    methods.forEach(([value, icon, label]) => {
+    methods.forEach(([value, logoSrc, label]) => {
       const btn = h(
         'button',
         {
@@ -250,40 +340,50 @@ export function renderCheckout(root) {
             render();
           },
         },
-        [h('i', { 'data-lucide': icon }), h('p', {}, [label])]
+        [h('img', { src: logoSrc, alt: label, class: 'payment-method-btn__logo' }), h('p', {}, [label])]
       );
       methodGrid.appendChild(btn);
     });
     container.appendChild(methodGrid);
 
+    let cardFieldsRefs = null;
+    let mobileFieldRef = null;
+
     if (state.paymentMethod === 'card') {
       const cardForm = h('div', { class: 'form-stack' });
 
-      const cardNumberField = field('Numéro de carte', 'cardNumber', 'text', false, '1234 5678 9012 3456');
+      const cardNumberField = field('Numéro de carte', 'cardNumber', 'text', true, '1234 5678 9012 3456', { inputmode: 'numeric' });
       cardForm.appendChild(cardNumberField.wrap);
 
-      cardForm.appendChild(field('Nom sur la carte', 'cardName', 'text', false).wrap);
+      const cardNameField = field('Nom sur la carte', 'cardName', 'text', true, 'NOM PRÉNOM', {
+        pattern: "[A-Za-zÀ-ÖØ-öø-ÿ' -]+",
+        maxlength: '40',
+        title: 'Lettres uniquement, sans chiffres',
+      });
+      cardForm.appendChild(cardNameField.wrap);
+      // Le nom sur la carte s'affiche traditionnellement en majuscules
+      cardNameField.input.addEventListener('input', (e) => {
+        const upper = e.target.value.toUpperCase();
+        e.target.value = upper;
+        state.formData.cardName = upper;
+      });
 
       const grid = h('div', { class: 'form-grid-2' });
-      const expiryField = field("Date d'expiration", 'cardExpiry', 'text', false, 'MM/AA');
-      const cvvField = field('CVV', 'cardCvv', 'text', false, '123');
+      const expiryField = field("Date d'expiration", 'cardExpiry', 'text', true, 'MM/AA', { inputmode: 'numeric', maxlength: '5' });
+      const cvvField = field('CVV', 'cardCvv', 'password', true, '123', { inputmode: 'numeric', maxlength: '3' });
       grid.appendChild(expiryField.wrap);
       grid.appendChild(cvvField.wrap);
       cardForm.appendChild(grid);
 
       container.appendChild(cardForm);
 
-      // Cleave.js : formatage du numéro de carte et de la date d'expiration
+      // Cleave.js : formatage strict du numéro de carte, de la date d'expiration et du CVV
       if (window.Cleave) {
         cleaveInstances.push(
           new window.Cleave(cardNumberField.input, {
             creditCard: true,
-            onCreditCardTypeChanged: () => {},
           })
         );
-        cardNumberField.input.addEventListener('input', (e) => {
-          state.formData.cardNumber = e.target.rawValue || e.target.value;
-        });
         cleaveInstances.push(
           new window.Cleave(expiryField.input, { date: true, datePattern: ['m', 'y'] })
         );
@@ -291,16 +391,40 @@ export function renderCheckout(root) {
           new window.Cleave(cvvField.input, { blocks: [3], numericOnly: true })
         );
       }
+
+      cardFieldsRefs = {
+        cardNumberInput: cardNumberField.input,
+        cardNameInput: cardNameField.input,
+        expiryInput: expiryField.input,
+        cvvInput: cvvField.input,
+      };
     } else {
-      const mobileForm = h('div', { class: 'form-field' });
-      mobileForm.appendChild(h('label', {}, [`Numéro ${state.paymentMethod === 'airtel' ? 'Airtel' : 'Moov'} Money`]));
-      const mobileInput = h('input', { type: 'tel', placeholder: '+225 XX XX XX XX XX', value: state.formData.mobileNumber });
-      mobileInput.addEventListener('input', (e) => {
-        state.formData.mobileNumber = e.target.value;
-      });
-      mobileForm.appendChild(mobileInput);
-      mobileForm.appendChild(h('p', { class: 'form-hint' }, ['Vous recevrez une notification pour confirmer le paiement']));
-      container.appendChild(mobileForm);
+      const mobileField = field(
+        `Numéro ${state.paymentMethod === 'airtel' ? 'Airtel' : 'Moov'} Money`,
+        'mobileNumber',
+        'tel',
+        true,
+        '0X XX XX XX',
+        { maxlength: '12', inputmode: 'numeric' }
+      );
+      container.appendChild(mobileField.wrap);
+      container.appendChild(
+        h('p', { class: 'form-hint' }, [
+          `Format gabonais ${state.paymentMethod === 'airtel' ? '(préfixe 074 ou 077)' : '(préfixe 062, 065 ou 066)'}. Vous recevrez une notification pour confirmer le paiement.`,
+        ])
+      );
+
+      if (window.Cleave) {
+        cleaveInstances.push(
+          new window.Cleave(mobileField.input, {
+            blocks: [2, 2, 2, 3],
+            delimiter: ' ',
+            numericOnly: true,
+          })
+        );
+      }
+
+      mobileFieldRef = mobileField.input;
     }
 
     const actions = h('div', { class: 'form-actions' });
@@ -315,14 +439,56 @@ export function renderCheckout(root) {
           class: 'btn btn--success',
           onclick: () => {
             if (state.paymentMethod === 'card') {
-              const { cardNumber, cardName, cardExpiry, cardCvv } = state.formData;
-              if (!cardNumber || !cardName || !cardExpiry || !cardCvv) {
-                toast.error('Veuillez remplir toutes les informations de paiement');
+              const cardNumberRaw = cardFieldsRefs.cardNumberInput.rawValue || cardFieldsRefs.cardNumberInput.value;
+              const cardName = cardFieldsRefs.cardNameInput.value.trim();
+              const cardExpiry = cardFieldsRefs.expiryInput.value.trim();
+              const cardCvv = cardFieldsRefs.cvvInput.value.trim();
+
+              const cardDigits = cardNumberRaw.replace(/\D/g, '');
+              if (cardDigits.length < 13 || cardDigits.length > 19) {
+                toast.error('Numéro de carte invalide');
                 return;
               }
-            } else if (!state.formData.mobileNumber) {
-              toast.error('Veuillez entrer votre numéro de téléphone');
-              return;
+              const namePattern = /^[A-Za-zÀ-ÖØ-öø-ÿ' -]+$/;
+              if (!cardName || !namePattern.test(cardName)) {
+                toast.error('Nom sur la carte invalide (lettres uniquement)');
+                return;
+              }
+              if (!/^\d{2}\/\d{2}$/.test(cardExpiry)) {
+                toast.error("Date d'expiration invalide (format MM/AA)");
+                return;
+              }
+              const [mm, yy] = cardExpiry.split('/').map(Number);
+              const now = new Date();
+              const currentYear = now.getFullYear() % 100;
+              const currentMonth = now.getMonth() + 1;
+              if (mm < 1 || mm > 12 || yy < currentYear || (yy === currentYear && mm < currentMonth)) {
+                toast.error('Carte expirée ou date invalide');
+                return;
+              }
+              if (!/^\d{3}$/.test(cardCvv)) {
+                toast.error('CVV invalide (3 chiffres)');
+                return;
+              }
+              state.formData.cardNumber = cardDigits;
+              state.formData.cardName = cardName;
+              state.formData.cardExpiry = cardExpiry;
+              state.formData.cardCvv = cardCvv;
+            } else {
+              const mobileRaw = mobileFieldRef.rawValue || mobileFieldRef.value;
+              const mobileDigits = mobileRaw.replace(/\D/g, '');
+              if (!GABON_PHONE_REGEX.test(mobileDigits)) {
+                toast.error('Numéro de téléphone invalide (9 chiffres, ex : 0741234XX)');
+                return;
+              }
+              const validPrefixes = state.paymentMethod === 'airtel' ? ['074', '077'] : ['062', '065', '066'];
+              if (!validPrefixes.some((p) => mobileDigits.startsWith(p))) {
+                toast.error(
+                  `Ce numéro ne correspond pas à un préfixe ${state.paymentMethod === 'airtel' ? 'Airtel' : 'Moov'} valide (${validPrefixes.join(', ')})`
+                );
+                return;
+              }
+              state.formData.mobileNumber = mobileDigits;
             }
             destroyCleaveInstances();
             clearCart();
@@ -338,7 +504,7 @@ export function renderCheckout(root) {
     return container;
   }
 
-  function renderSummary(shipping, total) {
+  function renderSummary() {
     const summary = h('div', { class: 'card checkout-summary' });
     summary.appendChild(h('h2', {}, ['Récapitulatif']));
 
@@ -360,12 +526,28 @@ export function renderCheckout(root) {
     summary.appendChild(
       h('div', { class: 'summary-row' }, [h('span', {}, ['Sous-total']), h('span', {}, [formatPrice(getCartTotal())])])
     );
+
+    const shippingKnown = state.formData.city && state.shipping.fee != null;
     summary.appendChild(
       h('div', { class: 'summary-row' }, [
         h('span', {}, ['Livraison']),
-        h('span', { class: shipping === 0 ? 'summary-row__free' : '' }, [shipping === 0 ? 'Gratuite' : formatPrice(shipping)]),
+        h(
+          'span',
+          { class: state.shipping.free ? 'summary-row__free' : '' },
+          [
+            !state.formData.city
+              ? 'À déterminer'
+              : state.shipping.free
+              ? 'Gratuite'
+              : shippingKnown
+              ? formatPrice(state.shipping.fee)
+              : 'À déterminer',
+          ]
+        ),
       ])
     );
+
+    const total = getCartTotal() + (shippingKnown ? state.shipping.fee : 0);
     summary.appendChild(
       h('div', { class: 'summary-total' }, [h('span', {}, ['Total']), h('span', {}, [formatPrice(total)])])
     );
@@ -375,7 +557,11 @@ export function renderCheckout(root) {
     return summary;
   }
 
-  render();
+  // Chargement des villes du Gabon puis premier rendu
+  getCityOptions().then((options) => {
+    state.cityOptions = options;
+    render();
+  });
 
   return () => destroyCleaveInstances();
 }

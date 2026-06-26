@@ -83,11 +83,12 @@
   transition: border-color 0.15s ease, background 0.15s ease;
 }
 
-.payment-method-btn i {
-  width: 28px;
-  height: 28px;
-  margin: 0 auto 8px;
-  color: var(--slate-700);
+.payment-method-btn__logo {
+  height: 40px;
+  width: auto;
+  margin: 0 auto 10px;
+  display: block;
+  border-radius: var(--radius-sm);
 }
 
 .payment-method-btn p {
@@ -104,26 +105,14 @@
   background: var(--orange-50);
 }
 
-.payment-method-btn.is-active--card i {
-  color: var(--accent-hover);
-}
-
 .payment-method-btn.is-active--airtel {
   border-color: #ff8a00;
   background: #fff4e5;
 }
 
-.payment-method-btn.is-active--airtel i {
-  color: #ff8a00;
-}
-
 .payment-method-btn.is-active--moov {
   border-color: #1d4ed8;
   background: #eaf1fe;
-}
-
-.payment-method-btn.is-active--moov i {
-  color: #1d4ed8;
 }
 
 .checkout-summary__items {

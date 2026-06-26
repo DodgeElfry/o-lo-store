@@ -10,7 +10,7 @@ import { getProducts, getCategories } from '../services/products.service.js';
 import { createProductGrid } from '../ui/product-card.js';
 
 const PRODUCTS_PER_PAGE = 12;
-const DEFAULT_PRICE_MAX = 5000;
+const DEFAULT_PRICE_MAX = 2500000;
 
 export async function renderCatalog(root, query) {
   root.innerHTML = '<div class="page-loading">Chargement…</div>';
@@ -21,6 +21,7 @@ export async function renderCatalog(root, query) {
     search: query.get('search') || '',
     category: query.get('category') || '',
     badge: query.get('badge') || '',
+    preorderOnly: query.get('preorder') === '1',
     priceMin: 0,
     priceMax: DEFAULT_PRICE_MAX,
     sortBy: 'popular',
@@ -166,6 +167,26 @@ export async function renderCatalog(root, query) {
   badgeGroup.appendChild(badgeOptions);
   sidebarCard.appendChild(badgeGroup);
 
+  // Précommandes (filtre indépendant, cumulable avec les autres)
+  const preorderGroup = h('div', { class: 'filter-group' });
+  preorderGroup.appendChild(h('h3', {}, ['Disponibilité']));
+  const preorderOptions = h('div', { class: 'filter-options' });
+  const preorderLabel = h('label', { class: 'filter-radio' });
+  const preorderInput = h('input', {
+    type: 'checkbox',
+    checked: state.preorderOnly ? 'checked' : null,
+  });
+  preorderLabel.appendChild(preorderInput);
+  preorderLabel.appendChild(h('span', {}, ['Précommandes uniquement']));
+  preorderInput.addEventListener('change', () => {
+    state.preorderOnly = preorderInput.checked;
+    state.page = 1;
+    applyAndRender();
+  });
+  preorderOptions.appendChild(preorderLabel);
+  preorderGroup.appendChild(preorderOptions);
+  sidebarCard.appendChild(preorderGroup);
+
   sidebar.appendChild(sidebarCard);
   layout.appendChild(sidebar);
 
@@ -214,12 +235,14 @@ export async function renderCatalog(root, query) {
     state.search = '';
     state.category = '';
     state.badge = '';
+    state.preorderOnly = false;
     state.priceMin = 0;
     state.priceMax = DEFAULT_PRICE_MAX;
     state.page = 1;
     priceMinInput.value = '0';
     priceMaxInput.value = String(DEFAULT_PRICE_MAX);
     allInput.checked = true;
+    preorderInput.checked = false;
     badgeOptions.querySelectorAll('input').forEach((input) => (input.checked = false));
     navigate('/catalog');
     applyAndRender();
@@ -239,6 +262,9 @@ export async function renderCatalog(root, query) {
     }
     if (state.badge) {
       filtered = filtered.filter((p) => p.badge === state.badge);
+    }
+    if (state.preorderOnly) {
+      filtered = filtered.filter((p) => p.preorder);
     }
     filtered = filtered.filter((p) => p.price >= state.priceMin && p.price <= state.priceMax);
 
@@ -265,7 +291,7 @@ export async function renderCatalog(root, query) {
   function applyAndRender() {
     const filtered = getFiltered();
     const hasActiveFilters =
-      state.category || state.badge || state.search || state.priceMin > 0 || state.priceMax < DEFAULT_PRICE_MAX;
+      state.category || state.badge || state.search || state.preorderOnly || state.priceMin > 0 || state.priceMax < DEFAULT_PRICE_MAX;
     resetBtn.classList.toggle('hidden', !hasActiveFilters);
 
     subtitle.textContent = `${filtered.length} produit${filtered.length > 1 ? 's' : ''} trouvé${

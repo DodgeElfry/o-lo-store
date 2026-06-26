@@ -4,12 +4,13 @@
  * Équivalent du ProductCard.tsx React.
  */
 
-import { h, formatPrice } from '../core/dom.js';
+import { h, formatPrice, formatDate } from '../core/dom.js';
 import { navigate } from '../core/router.js';
 import {
   addToCart,
-  addToWishlist,
-  addToCompare,
+  addPreorder,
+  toggleWishlist,
+  toggleCompare,
   isInWishlist,
   isInCompare,
 } from '../services/shop.service.js';
@@ -20,7 +21,8 @@ function computeDiscount(product) {
   return Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100);
 }
 
-export function createProductCard(product) {
+export function createProductCard(product, options = {}) {
+  const { removeContext = null, onRemove = null } = options;
   const discount = computeDiscount(product);
   const inWishlist = isInWishlist(product.id);
   const inCompareList = isInCompare(product.id);
@@ -54,9 +56,15 @@ export function createProductCard(product) {
     media.appendChild(h('span', { class: 'badge badge--discount' }, [`-${discount}%`]));
   }
 
-  if (!product.inStock) {
+  if (product.preorder) {
     media.appendChild(
-      h('div', { class: 'product-card__out-of-stock' }, [
+      h('div', { class: 'product-card__overlay product-card__overlay--preorder' }, [
+        h('span', {}, [h('i', { 'data-lucide': 'clock' }), ' Précommande']),
+      ])
+    );
+  } else if (!product.inStock) {
+    media.appendChild(
+      h('div', { class: 'product-card__overlay' }, [
         h('span', {}, ['Rupture de stock']),
       ])
     );
@@ -70,14 +78,23 @@ export function createProductCard(product) {
     {
       class: `icon-btn icon-btn--circle ${inWishlist ? 'icon-btn--active-wishlist' : ''}`,
       type: 'button',
-      'aria-label': 'Ajouter à la wishlist',
-      title: 'Ajouter à la wishlist',
+      'aria-label': inWishlist ? 'Retirer de la wishlist' : 'Ajouter à la wishlist',
+      title: inWishlist ? 'Retirer de la wishlist' : 'Ajouter à la wishlist',
       onclick: (e) => {
         e.preventDefault();
         e.stopPropagation();
-        addToWishlist(product);
-        toast.success('Produit ajouté à la wishlist');
-        wishlistBtn.classList.add('icon-btn--active-wishlist');
+        const result = toggleWishlist(product);
+        if (result.added) {
+          toast.success('Produit ajouté à la wishlist');
+          wishlistBtn.classList.add('icon-btn--active-wishlist');
+          wishlistBtn.title = 'Retirer de la wishlist';
+          wishlistBtn.setAttribute('aria-label', 'Retirer de la wishlist');
+        } else {
+          toast.info('Produit retiré de la wishlist');
+          wishlistBtn.classList.remove('icon-btn--active-wishlist');
+          wishlistBtn.title = 'Ajouter à la wishlist';
+          wishlistBtn.setAttribute('aria-label', 'Ajouter à la wishlist');
+        }
       },
     },
     [h('i', { 'data-lucide': 'heart' })]
@@ -88,18 +105,27 @@ export function createProductCard(product) {
     {
       class: `icon-btn icon-btn--circle ${inCompareList ? 'icon-btn--active-compare' : ''}`,
       type: 'button',
-      'aria-label': 'Ajouter au comparateur',
-      title: 'Ajouter au comparateur',
+      'aria-label': inCompareList ? 'Retirer du comparateur' : 'Ajouter au comparateur',
+      title: inCompareList ? 'Retirer du comparateur' : 'Ajouter au comparateur',
       onclick: (e) => {
         e.preventDefault();
         e.stopPropagation();
-        const result = addToCompare(product);
+        const result = toggleCompare(product);
         if (!result.ok) {
           toast.error(result.reason);
           return;
         }
-        toast.success('Produit ajouté au comparateur');
-        compareBtn.classList.add('icon-btn--active-compare');
+        if (result.added) {
+          toast.success('Produit ajouté au comparateur');
+          compareBtn.classList.add('icon-btn--active-compare');
+          compareBtn.title = 'Retirer du comparateur';
+          compareBtn.setAttribute('aria-label', 'Retirer du comparateur');
+        } else {
+          toast.info('Produit retiré du comparateur');
+          compareBtn.classList.remove('icon-btn--active-compare');
+          compareBtn.title = 'Ajouter au comparateur';
+          compareBtn.setAttribute('aria-label', 'Ajouter au comparateur');
+        }
       },
     },
     [h('i', { 'data-lucide': 'scale' })]
@@ -108,6 +134,31 @@ export function createProductCard(product) {
   quickActions.appendChild(wishlistBtn);
   quickActions.appendChild(compareBtn);
   media.appendChild(quickActions);
+
+  if (removeContext) {
+    const removeBtn = h(
+      'button',
+      {
+        class: 'product-card__remove-btn',
+        type: 'button',
+        title: removeContext === 'wishlist' ? 'Retirer de la wishlist' : 'Retirer du comparateur',
+        onclick: (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (removeContext === 'wishlist') {
+            toggleWishlist(product);
+            toast.info('Produit retiré de la wishlist');
+          } else if (removeContext === 'compare') {
+            toggleCompare(product);
+            toast.info('Produit retiré du comparateur');
+          }
+          if (onRemove) onRemove(product);
+        },
+      },
+      [h('i', { 'data-lucide': 'x' }), h('span', {}, ['Retirer'])]
+    );
+    media.appendChild(removeBtn);
+  }
 
   mediaLink.appendChild(media);
   card.appendChild(mediaLink);
@@ -145,7 +196,35 @@ export function createProductCard(product) {
   }
   content.appendChild(priceRow);
 
-  if (product.inStock) {
+  if (product.preorder) {
+    content.appendChild(
+      h('p', { class: 'product-card__stock product-card__stock--preorder' }, [
+        `Disponible le ${formatDate(product.availableFrom)}`,
+      ])
+    );
+    const preorderBtn = h(
+      'button',
+      {
+        class: 'btn btn--preorder btn--block',
+        type: 'button',
+        title: `Disponible le ${formatDate(product.availableFrom)}`,
+        onclick: (e) => {
+          e.preventDefault();
+          addPreorder(product);
+          toast.success('Précommande enregistrée');
+        },
+      },
+      [h('i', { 'data-lucide': 'clock' }), h('span', {}, ['Précommander'])]
+    );
+    content.appendChild(preorderBtn);
+  } else if (product.inStock) {
+    if (typeof product.stockQty === 'number') {
+      content.appendChild(
+        h('p', { class: `product-card__stock ${product.stockQty <= 5 ? 'product-card__stock--low' : ''}` }, [
+          product.stockQty <= 5 ? `Plus que ${product.stockQty} en stock` : `${product.stockQty} en stock`,
+        ])
+      );
+    }
     const addBtn = h(
       'button',
       {
@@ -153,7 +232,11 @@ export function createProductCard(product) {
         type: 'button',
         onclick: (e) => {
           e.preventDefault();
-          addToCart(product);
+          const result = addToCart(product);
+          if (!result.ok) {
+            toast.error(result.reason);
+            return;
+          }
           toast.success('Produit ajouté au panier');
         },
       },
@@ -168,11 +251,11 @@ export function createProductCard(product) {
 }
 
 /** Crée une grille de cartes produits */
-export function createProductGrid(products, emptyMessage = 'Aucun produit trouvé') {
+export function createProductGrid(products, emptyMessage = 'Aucun produit trouvé', options = {}) {
   const grid = h('div', { class: 'product-grid' });
   if (!products.length) {
     return h('div', { class: 'empty-state' }, [h('p', {}, [emptyMessage])]);
   }
-  products.forEach((product) => grid.appendChild(createProductCard(product)));
+  products.forEach((product) => grid.appendChild(createProductCard(product, options)));
   return grid;
 }

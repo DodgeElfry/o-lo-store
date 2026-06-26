@@ -33,24 +33,28 @@
   flex-shrink: 0;
 }
 
-.brand__mark {
-  width: 68px;
-  height: auto;
-  display: flex;
+.brand__logo {
+  height: 60px;
+  width: auto;
+  display: block;
+}
+
+.brand__logo-wrap {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
+  background: var(--white);
+  padding: 8px 14px;
+  border-radius: var(--radius-md);
 }
 
-.brand__name {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 1.15rem;
-  color: var(--ink);
+.brand--footer {
+  margin-bottom: 18px;
 }
 
-.brand--footer .brand__name {
-  color: var(--white);
+.brand--footer .brand__logo {
+  height: 36px;
 }
+
 
 .search-form {
   display: flex;

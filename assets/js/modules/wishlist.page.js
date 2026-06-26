@@ -43,7 +43,7 @@ export function renderWishlist(root) {
     );
     page.appendChild(header);
 
-    page.appendChild(createProductGrid(wishlist));
+    page.appendChild(createProductGrid(wishlist, 'Aucun produit trouvé', { removeContext: 'wishlist' }));
     root.appendChild(page);
 
     if (window.lucide) window.lucide.createIcons({ nodes: [page] });

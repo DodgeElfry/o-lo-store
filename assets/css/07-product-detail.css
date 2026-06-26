@@ -154,6 +154,19 @@
   color: var(--mint-600);
 }
 
+.stock-status--low {
+  color: var(--orange-600);
+}
+
+.stock-status--preorder {
+  color: var(--accent-hover);
+  background: var(--orange-50);
+  display: inline-block;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 0.92rem;
+}
+
 .stock-status--ko {
   color: var(--red-600);
 }

@@ -4,9 +4,9 @@
  * Équivalent de ProductDetail.tsx React.
  */
 
-import { h, formatPrice } from '../core/dom.js';
+import { h, formatPrice, formatDate } from '../core/dom.js';
 import { getProductById, getRelatedProducts } from '../services/products.service.js';
-import { addToCart, addToWishlist, addToCompare, isInWishlist, isInCompare } from '../services/shop.service.js';
+import { addToCart, addPreorder, toggleWishlist, toggleCompare, isInWishlist, isInCompare } from '../services/shop.service.js';
 import { toast } from '../services/toast.service.js';
 import { createProductGrid } from '../ui/product-card.js';
 
@@ -147,13 +147,132 @@ export async function renderProductDetail(root, params) {
 
   infoCard.appendChild(h('p', { class: 'product-info-card__description' }, [product.description]));
 
-  infoCard.appendChild(
-    h('p', { class: product.inStock ? 'stock-status stock-status--ok' : 'stock-status stock-status--ko' }, [
-      product.inStock ? '✓ En stock' : '✗ Rupture de stock',
-    ])
-  );
+  if (product.preorder) {
+    infoCard.appendChild(
+      h('p', { class: 'stock-status stock-status--preorder' }, [
+        `🕒 Disponible en précommande — livraison estimée le ${formatDate(product.availableFrom)}`,
+      ])
+    );
+  } else if (product.inStock) {
+    const stockLabel =
+      typeof product.stockQty === 'number'
+        ? product.stockQty <= 5
+          ? `✓ En stock — plus que ${product.stockQty} unité${product.stockQty > 1 ? 's' : ''} !`
+          : `✓ En stock (${product.stockQty} disponibles)`
+        : '✓ En stock';
+    infoCard.appendChild(
+      h('p', { class: `stock-status stock-status--ok ${product.stockQty <= 5 ? 'stock-status--low' : ''}` }, [
+        stockLabel,
+      ])
+    );
+  } else {
+    infoCard.appendChild(h('p', { class: 'stock-status stock-status--ko' }, ['✗ Rupture de stock']));
+  }
 
-  if (product.inStock) {
+  /** Construit le bloc wishlist + comparateur, commun à tous les états de stock */
+  function buildSecondaryActions() {
+    const secondaryActions = h('div', { class: 'secondary-actions' });
+    const wishlistLabel = h('span', {}, [isInWishlist(product.id) ? 'Retirer' : 'Wishlist']);
+    const wishlistBtn = h(
+      'button',
+      {
+        type: 'button',
+        class: `btn btn--outline ${isInWishlist(product.id) ? 'btn--outline-active-wishlist' : ''}`,
+        onclick: () => {
+          const result = toggleWishlist(product);
+          if (result.added) {
+            toast.success('Produit ajouté à la wishlist');
+            wishlistBtn.classList.add('btn--outline-active-wishlist');
+            wishlistLabel.textContent = 'Retirer';
+          } else {
+            toast.info('Produit retiré de la wishlist');
+            wishlistBtn.classList.remove('btn--outline-active-wishlist');
+            wishlistLabel.textContent = 'Wishlist';
+          }
+        },
+      },
+      [h('i', { 'data-lucide': 'heart' }), wishlistLabel]
+    );
+    const compareLabel = h('span', {}, [isInCompare(product.id) ? 'Retirer' : 'Comparer']);
+    const compareBtn = h(
+      'button',
+      {
+        type: 'button',
+        class: `btn btn--outline ${isInCompare(product.id) ? 'btn--outline-active-compare' : ''}`,
+        onclick: () => {
+          const result = toggleCompare(product);
+          if (!result.ok) {
+            toast.error(result.reason);
+            return;
+          }
+          if (result.added) {
+            toast.success('Produit ajouté au comparateur');
+            compareBtn.classList.add('btn--outline-active-compare');
+            compareLabel.textContent = 'Retirer';
+          } else {
+            toast.info('Produit retiré du comparateur');
+            compareBtn.classList.remove('btn--outline-active-compare');
+            compareLabel.textContent = 'Comparer';
+          }
+        },
+      },
+      [h('i', { 'data-lucide': 'scale' }), compareLabel]
+    );
+    secondaryActions.appendChild(wishlistBtn);
+    secondaryActions.appendChild(compareBtn);
+    return secondaryActions;
+  }
+
+  if (product.preorder) {
+    /* ---------- Précommande ---------- */
+    const actionsBlock = h('div', { class: 'product-info-card__actions' });
+
+    const qtyRow = h('div', { class: 'qty-row' });
+    qtyRow.appendChild(h('label', {}, ['Quantité :']));
+    const qtyControl = h('div', { class: 'qty-control' });
+    const qtyDisplay = h('span', {}, [String(quantity)]);
+    qtyControl.appendChild(
+      h(
+        'button',
+        { type: 'button', onclick: () => { quantity = Math.max(1, quantity - 1); qtyDisplay.textContent = String(quantity); } },
+        [h('i', { 'data-lucide': 'minus' })]
+      )
+    );
+    qtyControl.appendChild(qtyDisplay);
+    qtyControl.appendChild(
+      h(
+        'button',
+        { type: 'button', onclick: () => { quantity += 1; qtyDisplay.textContent = String(quantity); } },
+        [h('i', { 'data-lucide': 'plus' })]
+      )
+    );
+    qtyRow.appendChild(qtyControl);
+    actionsBlock.appendChild(qtyRow);
+
+    actionsBlock.appendChild(
+      h(
+        'button',
+        {
+          type: 'button',
+          class: 'btn btn--preorder btn--block btn--lg',
+          onclick: () => {
+            addPreorder(product, quantity);
+            toast.success(`Précommande enregistrée pour ${quantity} produit(s)`);
+          },
+        },
+        [h('i', { 'data-lucide': 'clock' }), h('span', {}, ['Précommander'])]
+      )
+    );
+    actionsBlock.appendChild(
+      h('p', { class: 'form-hint' }, [
+        'Le montant sera débité normalement lors de la commande. Vous serez notifié dès la mise en livraison.',
+      ])
+    );
+    actionsBlock.appendChild(buildSecondaryActions());
+    infoCard.appendChild(actionsBlock);
+  } else if (product.inStock) {
+    /* ---------- En stock : achat normal, limité à stockQty ---------- */
+    const maxQty = typeof product.stockQty === 'number' ? product.stockQty : Infinity;
     const actionsBlock = h('div', { class: 'product-info-card__actions' });
 
     const qtyRow = h('div', { class: 'qty-row' });
@@ -176,6 +295,10 @@ export async function renderProductDetail(root, params) {
       {
         type: 'button',
         onclick: () => {
+          if (quantity >= maxQty) {
+            toast.error(`Stock limité : ${maxQty} unité${maxQty > 1 ? 's' : ''} disponible${maxQty > 1 ? 's' : ''}`);
+            return;
+          }
           quantity += 1;
           qtyDisplay.textContent = String(quantity);
         },
@@ -194,49 +317,23 @@ export async function renderProductDetail(root, params) {
         type: 'button',
         class: 'btn btn--primary btn--block btn--lg',
         onclick: () => {
-          addToCart(product, quantity);
+          const result = addToCart(product, quantity);
+          if (!result.ok) {
+            toast.error(result.reason);
+            return;
+          }
           toast.success(`${quantity} produit(s) ajouté(s) au panier`);
         },
       },
       [h('i', { 'data-lucide': 'shopping-cart' }), h('span', {}, ['Ajouter au panier'])]
     );
     actionsBlock.appendChild(addToCartBtn);
-
-    const secondaryActions = h('div', { class: 'secondary-actions' });
-    const wishlistBtn = h(
-      'button',
-      {
-        type: 'button',
-        class: `btn btn--outline ${isInWishlist(product.id) ? 'btn--outline-active-wishlist' : ''}`,
-        onclick: () => {
-          addToWishlist(product);
-          toast.success('Produit ajouté à la wishlist');
-          wishlistBtn.classList.add('btn--outline-active-wishlist');
-        },
-      },
-      [h('i', { 'data-lucide': 'heart' }), h('span', {}, ['Wishlist'])]
-    );
-    const compareBtn = h(
-      'button',
-      {
-        type: 'button',
-        class: `btn btn--outline ${isInCompare(product.id) ? 'btn--outline-active-compare' : ''}`,
-        onclick: () => {
-          const result = addToCompare(product);
-          if (!result.ok) {
-            toast.error(result.reason);
-            return;
-          }
-          toast.success('Produit ajouté au comparateur');
-          compareBtn.classList.add('btn--outline-active-compare');
-        },
-      },
-      [h('i', { 'data-lucide': 'scale' }), h('span', {}, ['Comparer'])]
-    );
-    secondaryActions.appendChild(wishlistBtn);
-    secondaryActions.appendChild(compareBtn);
-    actionsBlock.appendChild(secondaryActions);
-
+    actionsBlock.appendChild(buildSecondaryActions());
+    infoCard.appendChild(actionsBlock);
+  } else {
+    /* ---------- Rupture sans précommande possible : wishlist/compare seulement ---------- */
+    const actionsBlock = h('div', { class: 'product-info-card__actions' });
+    actionsBlock.appendChild(buildSecondaryActions());
     infoCard.appendChild(actionsBlock);
   }
 

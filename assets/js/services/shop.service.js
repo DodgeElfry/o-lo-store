@@ -29,6 +29,33 @@ shopStore.subscribe(persist);
 /* ----------------------------- Panier ----------------------------- */
 
 export function addToCart(product, quantity = 1) {
+  const state = shopStore.getState();
+  const existing = state.cart.find((item) => item.id === product.id);
+  const currentQty = existing ? existing.quantity : 0;
+  const maxQty = typeof product.stockQty === 'number' ? product.stockQty : Infinity;
+
+  if (currentQty + quantity > maxQty) {
+    return { ok: false, reason: `Stock limité : ${maxQty} unité${maxQty > 1 ? 's' : ''} disponible${maxQty > 1 ? 's' : ''}` };
+  }
+
+  shopStore.setState((s) => {
+    const ex = s.cart.find((item) => item.id === product.id);
+    let cart;
+    if (ex) {
+      cart = s.cart.map((item) =>
+        item.id === product.id ? { ...item, quantity: item.quantity + quantity } : item
+      );
+    } else {
+      cart = [...s.cart, { ...product, quantity }];
+    }
+    return { cart };
+  });
+
+  return { ok: true };
+}
+
+/** Ajoute un produit en précommande (rupture de stock mais date de disponibilité connue) */
+export function addPreorder(product, quantity = 1) {
   shopStore.setState((state) => {
     const existing = state.cart.find((item) => item.id === product.id);
     let cart;
@@ -37,7 +64,7 @@ export function addToCart(product, quantity = 1) {
         item.id === product.id ? { ...item, quantity: item.quantity + quantity } : item
       );
     } else {
-      cart = [...state.cart, { ...product, quantity }];
+      cart = [...state.cart, { ...product, quantity, isPreorder: true }];
     }
     return { cart };
   });
@@ -52,11 +79,21 @@ export function removeFromCart(productId) {
 export function updateCartQuantity(productId, quantity) {
   if (quantity <= 0) {
     removeFromCart(productId);
-    return;
+    return { ok: true };
   }
-  shopStore.setState((state) => ({
-    cart: state.cart.map((item) => (item.id === productId ? { ...item, quantity } : item)),
+
+  const state = shopStore.getState();
+  const item = state.cart.find((i) => i.id === productId);
+  const maxQty = item && !item.isPreorder && typeof item.stockQty === 'number' ? item.stockQty : Infinity;
+
+  if (quantity > maxQty) {
+    return { ok: false, reason: `Stock limité : ${maxQty} unité${maxQty > 1 ? 's' : ''} disponible${maxQty > 1 ? 's' : ''}` };
+  }
+
+  shopStore.setState((s) => ({
+    cart: s.cart.map((i) => (i.id === productId ? { ...i, quantity } : i)),
   }));
+  return { ok: true };
 }
 
 export function clearCart() {
@@ -90,6 +127,15 @@ export function isInWishlist(productId) {
   return shopStore.getState().wishlist.some((item) => item.id === productId);
 }
 
+export function toggleWishlist(product) {
+  if (isInWishlist(product.id)) {
+    removeFromWishlist(product.id);
+    return { ok: true, added: false };
+  }
+  addToWishlist(product);
+  return { ok: true, added: true };
+}
+
 /* ----------------------------- Comparateur ----------------------------- */
 
 export function addToCompare(product) {
@@ -116,6 +162,14 @@ export function clearCompare() {
 
 export function isInCompare(productId) {
   return shopStore.getState().compareList.some((item) => item.id === productId);
+}
+
+export function toggleCompare(product) {
+  if (isInCompare(product.id)) {
+    removeFromCompare(product.id);
+    return { ok: true, added: false };
+  }
+  return { ...addToCompare(product), added: true };
 }
 
 export const COMPARE_LIMIT = MAX_COMPARE;

@@ -68,7 +68,7 @@ export async function renderHome(root) {
   /* Features */
   const features = h('section', { class: 'features container' });
   const featureItems = [
-    ['truck', 'Livraison Gratuite', 'À partir de 100 000 FCFA'],
+    ['truck', 'Livraison au Gabon', 'Gratuite à partir de 500 000 FCFA'],
     ['shield-check', 'Garantie Officielle', 'Produits 100% authentiques'],
     ['zap', 'Paiement Sécurisé', 'CB, Airtel Money, Moov Money'],
     ['trending-up', 'Meilleurs Prix', 'Prix compétitifs garantis'],

@@ -12,8 +12,8 @@
       "id": "1",
       "name": "iPhone 15 Pro Max",
       "category": "smartphones",
-      "price": 500000,
-      "originalPrice": 550000,
+      "price": 899000,
+      "originalPrice": 599000,
       "description": "Le smartphone le plus puissant avec puce A17 Pro et caméra professionnelle.",
       "images": [
         "https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=800",
@@ -22,6 +22,7 @@
       "rating": 4.8,
       "reviews": 1247,
       "inStock": true,
+      "stockQty": 7,
       "badge": "Promo",
       "specs": {
         "Écran": "6.7\" Super Retina XDR",
@@ -36,7 +37,7 @@
       "id": "2",
       "name": "Samsung Galaxy S24 Ultra",
       "category": "smartphones",
-      "price": 450000,
+      "price": 560000,
       "description": "Smartphone premium avec S Pen et zoom 100x.",
       "images": [
         "https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?w=800",
@@ -45,6 +46,7 @@
       "rating": 4.7,
       "reviews": 892,
       "inStock": true,
+      "stockQty": 4,
       "badge": "Nouveau",
       "specs": {
         "Écran": "6.8\" Dynamic AMOLED 2X",
@@ -56,10 +58,84 @@
       }
     },
     {
+      "id": "13",
+      "name": "iPhone 16",
+      "category": "smartphones",
+      "price": 649000,
+      "description": "Puce A18, caméra avant-garde et autonomie pour toute la journée.",
+      "images": [
+        "https://images.unsplash.com/photo-1592286927505-1def25115481?w=800",
+        "https://images.unsplash.com/photo-1591337676887-a217a6970a8a?w=800"
+      ],
+      "rating": 4.7,
+      "reviews": 312,
+      "inStock": false,
+      "stockQty": 0,
+      "preorder": true,
+      "availableFrom": "2026-08-15",
+      "badge": "Nouveau",
+      "specs": {
+        "Écran": "6.1\" Super Retina XDR",
+        "Processeur": "A18",
+        "RAM": "8 GB",
+        "Stockage": "128 GB",
+        "Caméra": "48 MP Double",
+        "Batterie": "3561 mAh"
+      }
+    },
+    {
+      "id": "14",
+      "name": "Tecno Phantom V Fold 2",
+      "category": "smartphones",
+      "price": 645000,
+      "description": "Smartphone pliable grand écran, idéal pour le multitâche et la création.",
+      "images": [
+        "https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=800",
+        "https://images.unsplash.com/photo-1565849904461-04a58ad377e0?w=800"
+      ],
+      "rating": 4.4,
+      "reviews": 58,
+      "inStock": true,
+      "stockQty": 3,
+      "specs": {
+        "Écran": "7.85\" pliable AMOLED",
+        "Processeur": "Dimensity 9000+",
+        "RAM": "12 GB",
+        "Stockage": "256 GB",
+        "Caméra": "50 MP Triple",
+        "Batterie": "5500 mAh"
+      }
+    },
+    {
+      "id": "15",
+      "name": "Infinix Note 40 Pro",
+      "category": "smartphones",
+      "price": 189000,
+      "originalPrice": 219000,
+      "description": "Excellent rapport qualité-prix avec charge rapide 70W.",
+      "images": [
+        "https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=800",
+        "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800"
+      ],
+      "rating": 4.3,
+      "reviews": 204,
+      "inStock": true,
+      "stockQty": 15,
+      "badge": "Promo",
+      "specs": {
+        "Écran": "6.78\" AMOLED 120Hz",
+        "Processeur": "Helio G99 Ultra",
+        "RAM": "8 GB",
+        "Stockage": "256 GB",
+        "Caméra": "108 MP",
+        "Batterie": "5000 mAh"
+      }
+    },
+    {
       "id": "3",
       "name": "MacBook Pro 16\" M3 Max",
       "category": "laptops",
-      "price": 850000,
+      "price": 1199000,
       "description": "Ordinateur portable ultra-puissant pour les professionnels.",
       "images": [
         "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=800",
@@ -68,6 +144,7 @@
       "rating": 4.9,
       "reviews": 654,
       "inStock": true,
+      "stockQty": 2,
       "specs": {
         "Écran": "16.2\" Liquid Retina XDR",
         "Processeur": "Apple M3 Max",
@@ -81,8 +158,8 @@
       "id": "4",
       "name": "Dell XPS 15",
       "category": "laptops",
-      "price": 730000,
-      "originalPrice": 820000,
+      "price": 1299000,
+      "originalPrice": 1459000,
       "description": "PC portable haut de gamme avec écran InfinityEdge.",
       "images": [
         "https://images.unsplash.com/photo-1593642632823-8f785ba67e45?w=800",
@@ -91,6 +168,7 @@
       "rating": 4.6,
       "reviews": 423,
       "inStock": true,
+      "stockQty": 6,
       "badge": "Promo",
       "specs": {
         "Écran": "15.6\" 4K OLED",
@@ -102,10 +180,59 @@
       }
     },
     {
+      "id": "16",
+      "name": "HP Pavilion 15",
+      "category": "laptops",
+      "price": 489000,
+      "description": "Polyvalent et fiable pour les études et le bureau.",
+      "images": [
+        "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=800",
+        "https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?w=800"
+      ],
+      "rating": 4.2,
+      "reviews": 167,
+      "inStock": true,
+      "stockQty": 11,
+      "specs": {
+        "Écran": "15.6\" Full HD",
+        "Processeur": "Intel Core i5-1335U",
+        "RAM": "16 GB",
+        "Stockage": "512 GB SSD",
+        "GPU": "Intel Iris Xe",
+        "Poids": "1.75 kg"
+      }
+    },
+    {
+      "id": "17",
+      "name": "Lenovo Legion Pro 7",
+      "category": "laptops",
+      "price": 799000,
+      "description": "PC portable gaming surpuissant avec écran 240Hz.",
+      "images": [
+        "https://images.unsplash.com/photo-1603302576837-37561b2e2302?w=800",
+        "https://images.unsplash.com/photo-1525547719571-a2d4ac8945e2?w=800"
+      ],
+      "rating": 4.8,
+      "reviews": 96,
+      "inStock": false,
+      "stockQty": 0,
+      "preorder": true,
+      "availableFrom": "2026-07-20",
+      "badge": "Nouveau",
+      "specs": {
+        "Écran": "16\" QHD+ 240Hz",
+        "Processeur": "Intel Core i9-14900HX",
+        "RAM": "32 GB",
+        "Stockage": "1 TB SSD",
+        "GPU": "NVIDIA RTX 4080",
+        "Poids": "2.6 kg"
+      }
+    },
+    {
       "id": "5",
       "name": "iPad Pro 12.9\" M2",
       "category": "tablets",
-      "price": 310000,
+      "price": 749000,
       "description": "La tablette la plus avancée avec puce M2.",
       "images": [
         "https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=800",
@@ -114,6 +241,7 @@
       "rating": 4.8,
       "reviews": 567,
       "inStock": true,
+      "stockQty": 5,
       "badge": "Nouveau",
       "specs": {
         "Écran": "12.9\" Liquid Retina XDR",
@@ -125,11 +253,59 @@
       }
     },
     {
+      "id": "18",
+      "name": "Samsung Galaxy Tab S9",
+      "category": "tablets",
+      "price": 329000,
+      "originalPrice": 599000,
+      "description": "Tablette Android premium avec S Pen inclus.",
+      "images": [
+        "https://images.unsplash.com/photo-1561154464-82e9adf32764?w=800",
+        "https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=800"
+      ],
+      "rating": 4.6,
+      "reviews": 213,
+      "inStock": true,
+      "stockQty": 8,
+      "badge": "Promo",
+      "specs": {
+        "Écran": "11\" Dynamic AMOLED 2X",
+        "Processeur": "Snapdragon 8 Gen 2",
+        "RAM": "8 GB",
+        "Stockage": "256 GB",
+        "Connectivité": "Wi-Fi / 5G",
+        "Compatibilité": "S Pen inclus"
+      }
+    },
+    {
+      "id": "19",
+      "name": "Lenovo Tab M10 Plus",
+      "category": "tablets",
+      "price": 119000,
+      "description": "Tablette familiale idéale pour le streaming et la lecture.",
+      "images": [
+        "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=800",
+        "https://images.unsplash.com/photo-1561154464-82e9adf32764?w=800"
+      ],
+      "rating": 4.1,
+      "reviews": 88,
+      "inStock": true,
+      "stockQty": 19,
+      "specs": {
+        "Écran": "10.6\" Full HD",
+        "Processeur": "MediaTek Helio G80",
+        "RAM": "4 GB",
+        "Stockage": "128 GB",
+        "Connectivité": "Wi-Fi",
+        "Autonomie": "Jusqu'à 11 heures"
+      }
+    },
+    {
       "id": "6",
       "name": "Sony WH-1000XM5",
       "category": "audio",
-      "price": 80000,
-      "originalPrice": 92000,
+      "price": 69000,
+      "originalPrice": 79000,
       "description": "Casque sans fil avec réduction de bruit exceptionnelle.",
       "images": [
         "https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=800",
@@ -138,6 +314,7 @@
       "rating": 4.7,
       "reviews": 1834,
       "inStock": true,
+      "stockQty": 13,
       "badge": "Promo",
       "specs": {
         "Type": "Over-ear",
@@ -152,7 +329,7 @@
       "id": "7",
       "name": "AirPods Pro (2ème génération)",
       "category": "audio",
-      "price": 70000,
+      "price": 119000,
       "description": "Écouteurs intra-auriculaires avec réduction active du bruit.",
       "images": [
         "https://images.unsplash.com/photo-1606841837239-c5a1a4a07af7?w=800",
@@ -161,6 +338,7 @@
       "rating": 4.6,
       "reviews": 2145,
       "inStock": true,
+      "stockQty": 22,
       "specs": {
         "Type": "Intra-auriculaires",
         "Réduction de bruit": "Active",
@@ -171,10 +349,56 @@
       }
     },
     {
+      "id": "20",
+      "name": "JBL Tune 770NC",
+      "category": "audio",
+      "price": 49000,
+      "description": "Casque sans fil léger avec réduction de bruit active.",
+      "images": [
+        "https://images.unsplash.com/photo-1484704849700-f032a568e944?w=800",
+        "https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=800"
+      ],
+      "rating": 4.3,
+      "reviews": 145,
+      "inStock": true,
+      "stockQty": 27,
+      "specs": {
+        "Type": "Over-ear pliable",
+        "Réduction de bruit": "Active (ANC)",
+        "Autonomie": "70 heures",
+        "Connectivité": "Bluetooth 5.3",
+        "Poids": "220 g",
+        "Charge rapide": "10 min = 4h"
+      }
+    },
+    {
+      "id": "21",
+      "name": "JBL Flip 6",
+      "category": "audio",
+      "price": 69000,
+      "description": "Enceinte Bluetooth portable étanche, son puissant.",
+      "images": [
+        "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=800",
+        "https://images.unsplash.com/photo-1545454675-3531b543be5d?w=800"
+      ],
+      "rating": 4.6,
+      "reviews": 389,
+      "inStock": true,
+      "stockQty": 16,
+      "specs": {
+        "Type": "Enceinte portable",
+        "Puissance": "30 W",
+        "Autonomie": "12 heures",
+        "Résistance": "IP67",
+        "Connectivité": "Bluetooth 5.1",
+        "Poids": "550 g"
+      }
+    },
+    {
       "id": "8",
       "name": "Apple Watch Series 9",
       "category": "smartwatch",
-      "price": 141000,
+      "price": 151000,
       "description": "Montre connectée avec détection d'accident et capteur de température.",
       "images": [
         "https://images.unsplash.com/photo-1579586337278-3befd40fd17a?w=800",
@@ -183,6 +407,7 @@
       "rating": 4.8,
       "reviews": 978,
       "inStock": true,
+      "stockQty": 9,
       "badge": "Nouveau",
       "specs": {
         "Écran": "1.9\" Always-On Retina",
@@ -197,8 +422,8 @@
       "id": "9",
       "name": "Samsung Galaxy Watch 6",
       "category": "smartwatch",
-      "price": 137000,
-      "originalPrice": 150000,
+      "price": 129000,
+      "originalPrice": 160000,
       "description": "Montre connectée avec suivi santé avancé.",
       "images": [
         "https://images.unsplash.com/photo-1617625802912-cde586faf331?w=800",
@@ -207,6 +432,7 @@
       "rating": 4.5,
       "reviews": 432,
       "inStock": true,
+      "stockQty": 10,
       "badge": "Promo",
       "specs": {
         "Écran": "1.5\" Super AMOLED",
@@ -218,10 +444,35 @@
       }
     },
     {
+      "id": "22",
+      "name": "Xiaomi Watch S3",
+      "category": "smartwatch",
+      "price": 89000,
+      "description": "Montre connectée élégante, autonomie 15 jours.",
+      "images": [
+        "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800",
+        "https://images.unsplash.com/photo-1579586337278-3befd40fd17a?w=800"
+      ],
+      "rating": 4.3,
+      "reviews": 76,
+      "inStock": false,
+      "stockQty": 0,
+      "preorder": true,
+      "availableFrom": "2026-07-05",
+      "specs": {
+        "Écran": "1.43\" AMOLED",
+        "Autonomie": "15 jours",
+        "Capteurs": "Fréquence cardiaque, SpO2, Sommeil",
+        "Résistance": "5ATM",
+        "Connectivité": "Bluetooth 5.2",
+        "Cadrans": "Interchangeables"
+      }
+    },
+    {
       "id": "10",
       "name": "Anker PowerCore 20000mAh",
       "category": "accessories",
-      "price": 18000,
+      "price": 29000,
       "description": "Batterie externe ultra-rapide compatible tous appareils.",
       "images": [
         "https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?w=800",
@@ -230,6 +481,7 @@
       "rating": 4.7,
       "reviews": 3421,
       "inStock": true,
+      "stockQty": 41,
       "specs": {
         "Capacité": "20000 mAh",
         "Ports": "2x USB-A, 1x USB-C",
@@ -243,7 +495,7 @@
       "id": "11",
       "name": "Logitech MX Master 3S",
       "category": "accessories",
-      "price": 8000,
+      "price": 19000,
       "description": "Souris ergonomique sans fil pour professionnels.",
       "images": [
         "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=800",
@@ -252,6 +504,7 @@
       "rating": 4.8,
       "reviews": 1654,
       "inStock": true,
+      "stockQty": 24,
       "specs": {
         "Type": "Sans fil",
         "Capteur": "8000 DPI",
@@ -265,8 +518,8 @@
       "id": "12",
       "name": "Razer BlackWidow V4 Pro",
       "category": "accessories",
-      "price": 32000,
-      "originalPrice": 279,
+      "price": 39000,
+      "originalPrice": 59000,
       "description": "Clavier mécanique gaming RGB premium.",
       "images": [
         "https://images.unsplash.com/photo-1595225476474-87563907a212?w=800",
@@ -275,6 +528,7 @@
       "rating": 4.6,
       "reviews": 892,
       "inStock": true,
+      "stockQty": 7,
       "badge": "Promo",
       "specs": {
         "Type": "Mécanique",
@@ -283,6 +537,52 @@
         "Connectivité": "USB + Sans fil",
         "Fonctions": "Macro, Media controls",
         "Repose-poignet": "Magnétique"
+      }
+    },
+    {
+      "id": "23",
+      "name": "Câble USB-C vers Lightning 1m",
+      "category": "accessories",
+      "price": 9000,
+      "description": "Câble de charge rapide certifié, tressé renforcé.",
+      "images": [
+        "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?w=800",
+        "https://images.unsplash.com/photo-1601524909162-ae8725290836?w=800"
+      ],
+      "rating": 4.4,
+      "reviews": 512,
+      "inStock": true,
+      "stockQty": 63,
+      "specs": {
+        "Longueur": "1 mètre",
+        "Connecteurs": "USB-C / Lightning",
+        "Charge rapide": "Power Delivery 20W",
+        "Matériau": "Nylon tressé",
+        "Compatibilité": "iPhone, iPad",
+        "Garantie": "12 mois"
+      }
+    },
+    {
+      "id": "24",
+      "name": "Support Téléphone & Tablette de Bureau",
+      "category": "accessories",
+      "price": 14000,
+      "description": "Support ajustable en aluminium pour appels vidéo et lecture.",
+      "images": [
+        "https://images.unsplash.com/photo-1586953208448-b95a79798f07?w=800",
+        "https://images.unsplash.com/photo-1611078489935-0cb964de46d6?w=800"
+      ],
+      "rating": 4.5,
+      "reviews": 203,
+      "inStock": true,
+      "stockQty": 35,
+      "specs": {
+        "Matériau": "Aluminium",
+        "Compatibilité": "Smartphones et tablettes",
+        "Réglage": "Angle ajustable",
+        "Pliable": "Oui",
+        "Poids": "180 g",
+        "Garantie": "6 mois"
       }
     }
   ]

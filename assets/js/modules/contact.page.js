@@ -22,9 +22,9 @@ export function renderContact(root) {
   infoCard.appendChild(h('h2', {}, ['Nos coordonnées']));
   const infoList = h('ul', { class: 'footer-contact' });
   infoList.appendChild(
-    h('li', {}, [h('i', { 'data-lucide': 'map-pin' }), h('span', {}, ["Ancienne SOBRAGA, Libreville, Gabon"])])
+    h('li', {}, [h('i', { 'data-lucide': 'map-pin' }), h('span', {}, ['Ancienne SOBRAGA, Libreville, Gabon'])])
   );
-  infoList.appendChild(h('li', {}, [h('i', { 'data-lucide': 'phone' }), h('span', {}, ['+241 00 00 00 00'])]));
+  infoList.appendChild(h('li', {}, [h('i', { 'data-lucide': 'phone' }), h('span', {}, ['+241 74 12 34 56'])]));
   infoList.appendChild(h('li', {}, [h('i', { 'data-lucide': 'mail' }), h('span', {}, ['contact@olostore.ga'])]));
   infoCard.appendChild(infoList);
   infoCard.appendChild(

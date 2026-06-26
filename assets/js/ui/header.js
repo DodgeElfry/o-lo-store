@@ -29,7 +29,7 @@ export function mountHeader(root) {
   // Bandeau promo
   header.appendChild(
     h('div', { class: 'announcement-bar' }, [
-      '🎉 Livraison gratuite pour toute commande supérieure à 100 000 FCFA',
+      '🎉 Livraison gratuite partout au Gabon pour toute commande supérieure à 700 000 FCFA',
     ])
   );
 
@@ -37,7 +37,7 @@ export function mountHeader(root) {
 
   // Logo
   const logo = h('a', { href: '#/', class: 'brand' }, [
-    h('img', { src:'./assets/img/logo-ajusted.png', class: 'brand__mark', alt:'logo' }),
+    h('img', { src: 'assets/img/LOGO_SECONDAIRE-removebg-preview.png', alt: "O'lo Store", class: 'brand__logo' }),
   ]);
   inner.appendChild(logo);
 

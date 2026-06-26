@@ -60,6 +60,14 @@ export function formatPrice(value) {
   return `${Number(value).toLocaleString('fr-FR')} FCFA`;
 }
 
+/** Formate une date ISO (YYYY-MM-DD) en format français lisible */
+export function formatDate(isoDate) {
+  if (!isoDate) return '';
+  const date = new Date(isoDate + 'T00:00:00');
+  if (Number.isNaN(date.getTime())) return isoDate;
+  return date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
 /** Débounce simple */
 export function debounce(fn, delay = 300) {
   let timer;
